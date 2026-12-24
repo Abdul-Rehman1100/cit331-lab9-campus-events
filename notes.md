@@ -71,3 +71,20 @@ Content-Type tells the browser the data is UTF-8 CSV, and Content-Disposition: a
 It strips directory traversal sequences (like ../) so an attacker cannot trick the script into deleting files outside the uploads folder.
 4. What does fputcsv do for a value that contains a comma?
 It automatically wraps that field in double quotes so spreadsheets keep it inside a single column.
+
+## Task 6: upload
+| Test | Result |
+| --- | --- |
+| Normal PNG | Saved with random filename and thumbnail displayed |
+| File over 1 MB | Rejected: "The poster must be smaller than 1 MB." |
+| fake.jpg (really text) | Rejected: "The poster must be a real JPG, PNG or WEBP image." |
+| shell.png (really PHP) | Rejected: "The poster must be a real JPG, PNG or WEBP image." |
+
+1. Why is the real type checked with finfo and not with the file name or the browser's type?
+File extensions and browser-supplied MIME types can be trivially spoofed by renaming a malicious script, whereas finfo inspects the actual file content bytes.
+2. Why does the file get a random name?
+It prevents path traversal attacks and stops uploaded files from overwriting existing files in the uploads folder.
+3. What does .htaccess in uploads protect against?
+It blocks execution of PHP scripts (.php, .phtml, .phar) inside uploads and disables directory listing (Options -Indexes).
+4. Which PHP settings limit upload size? (Search upload_max_filesize in php.ini.)
+upload_max_filesize and post_max_size in php.ini.
