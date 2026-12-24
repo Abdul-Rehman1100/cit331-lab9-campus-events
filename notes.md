@@ -53,3 +53,21 @@ First it checks that the string parses into a real calendar date matching YYYY-M
 "Choose a category from the list."
 5. Where should text be escaped: when it is saved or when it is printed? Why?
 When it is printed. Storing raw data keeps the stored values accurate (e.g., for CSV or JSON export), while escaping on output protects HTML contexts against XSS.
+
+## Task 5: delete and export
+| Address | Status | What the page shows |
+| --- | --- | --- |
+| events.php | 200 | The events list page |
+| delete.php (typed in the address bar) | 405 | "405 Method Not Allowed: use the Delete button on the events page." |
+| nonexistent.php | 404 | Apache Not Found error page |
+| data/events.json | 403 | Apache Forbidden error page |
+| export.php | 200 | Downloads events-YYYY-MM-DD.csv |
+
+1. Why must delete use POST?
+GET links can be triggered accidentally by browser prefetching, search crawlers, or malicious embedded tags; state-changing actions must require POST.
+2. What do the two headers in export.php do?
+Content-Type tells the browser the data is UTF-8 CSV, and Content-Disposition: attachment forces a file download with the given filename instead of displaying text in the tab.
+3. Why does delete.php use basename() before unlink()?
+It strips directory traversal sequences (like ../) so an attacker cannot trick the script into deleting files outside the uploads folder.
+4. What does fputcsv do for a value that contains a comma?
+It automatically wraps that field in double quotes so spreadsheets keep it inside a single column.
