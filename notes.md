@@ -88,3 +88,17 @@ It prevents path traversal attacks and stops uploaded files from overwriting exi
 It blocks execution of PHP scripts (.php, .phtml, .phar) inside uploads and disables directory listing (Options -Indexes).
 4. Which PHP settings limit upload size? (Search upload_max_filesize in php.ini.)
 upload_max_filesize and post_max_size in php.ini.
+
+## Task 7: attack table
+| # | What I did | What happened | Code that stopped it |
+| --- | --- | --- | --- |
+| 1 | Added an event with title `<img src=x onerror=alert(1)>` | Displayed as literal text, no alert ran | `e($ev["title"])` using `htmlspecialchars()` in `events.php` and `textContent` in `live.html` |
+| 2 | Opened `events.php?q=<script>alert(1)</script>` | Displayed literally inside the search box, no script ran | `value="<?= e($q) ?>"` in `events.php` |
+| 3 | Opened `delete.php` directly in the browser address bar | Returned HTTP 405 Method Not Allowed, nothing deleted | `if ($_SERVER["REQUEST_METHOD"] !== "POST")` in `delete.php` |
+| 4 | Changed hidden `id` to `abc` via DevTools and clicked Delete | Redirected to `events.php?msg=notfound`, nothing deleted | `filter_var($_POST["id"] ?? "", FILTER_VALIDATE_INT)` in `delete.php` |
+| 5 | Uploaded an image larger than 1 MB | Rejected with size error message, nothing saved | `elseif ($file["size"] > 1_000_000)` in `add.php` |
+| 6 | Uploaded a `.txt` file renamed to `.png` | Rejected with real image error message, nothing saved | `(new finfo(FILEINFO_MIME_TYPE))->file(...)` and `getimagesize(...)` in `add.php` |
+| 7 | Opened `data/events.json` and `uploads/` in the browser | Returned 403 Forbidden for both | `Require all denied` in `data/.htaccess` and `Options -Indexes` in `uploads/.htaccess` |
+| 8 | Opened `api/events.php?id=1%20OR%201=1` | Returned HTTP 404 with `{"error":"Event not found"}` | `filter_var($_GET["id"], FILTER_VALIDATE_INT)` in `api/events.php` |
+
+Something I would still improve (hint: CSRF tokens for forms, login for the admin pages, a real database): Add authentication/login so only authorized admins can add or delete events, add CSRF tokens to POST forms (`add.php` and `delete.php`), and migrate from a JSON file to a MySQL database.
