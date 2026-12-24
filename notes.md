@@ -11,3 +11,33 @@ array_map(), array_filter(), and array_reduce().
 It needs a comparison callback function taking two elements. The spaceship operator (<=>) returns -1 if the left is less than the right, 0 if equal, and 1 if greater.
 5. Why is an array of records the same shape as JSON?
 An indexed array of associative arrays maps directly to a JSON array of objects when decoded with json_decode(..., true).
+
+## Task 2: storage
+1. What does LOCK_EX do and why does a web application need it?
+LOCK_EX acquires an exclusive lock on the file during writing, ensuring only one PHP request writes at a time so simultaneous requests do not corrupt the file.
+2. What does loadEvents return when the file is damaged? Why not let the error show?
+It catches JsonException and returns an empty array ([]). Showing raw errors exposes internal server paths and crashes the page for visitors.
+3. Why is the data folder blocked with .htaccess?
+To stop visitors from downloading data/events.json directly via their browser, while still allowing PHP to read it from disk.
+4. What did the test page print for each row?
+Normal: 6, 7, yes, 7, yes, yes, 6. Damaged/Missing file: 0, 1, yes, 1, yes, yes, 0.
+5. What would happen to the data if two visitors saved at the same instant without a lock?
+Their writes could overlap, resulting in truncated, mixed-up, or corrupted JSON that fails to parse.
+
+## Task 3: list
+| Address | Events shown |
+| --- | --- |
+| category=Workshop | 2 |
+| when=upcoming | 4 |
+| when=past | 2 |
+| q=lab | 3 |
+| category=Talk&when=past | 0 |
+
+1. What does `use ($category, $when, $q, $today)` do in the filter function?
+It imports those outer variables into the anonymous closure's scope so the filter callback can read them.
+2. Why is the date compared as a string ("2027-01-12" < "2027-02-01") and why does this work?
+Because ISO-8601 format (YYYY-MM-DD) orders year, month, and day from largest to smallest unit, so alphabetical string comparison matches chronological order.
+3. Why are the flash messages looked up in an array instead of printed?
+Printing raw $_GET["msg"] allows attackers to craft links that inject arbitrary text or HTML/XSS into the page; a whitelist ensures only approved messages appear.
+4. Which array functions calculate the statistics?
+count(), array_filter(), array_sum(), array_column(), and array_count_values().
