@@ -41,3 +41,15 @@ Because ISO-8601 format (YYYY-MM-DD) orders year, month, and day from largest to
 Printing raw $_GET["msg"] allows attackers to craft links that inject arbitrary text or HTML/XSS into the page; a whitelist ensures only approved messages appear.
 4. Which array functions calculate the statistics?
 count(), array_filter(), array_sum(), array_column(), and array_count_values().
+
+## Task 4: add
+1. What is Post-Redirect-Get and which problem does it solve?
+It answers a successful POST request with a redirect to a GET page so pressing F5 reloads the harmless GET request instead of resubmitting the form and creating duplicates.
+2. Which function validated the seats? What does it return for "ten"?
+filter_var() with FILTER_VALIDATE_INT. It returns false for "ten".
+3. How is the date validated (two checks)?
+First it checks that the string parses into a real calendar date matching YYYY-MM-DD (DateTimeImmutable::createFromFormat), and second it checks that the date is not before today.
+4. What was the message when I changed the category value in DevTools?
+"Choose a category from the list."
+5. Where should text be escaped: when it is saved or when it is printed? Why?
+When it is printed. Storing raw data keeps the stored values accurate (e.g., for CSV or JSON export), while escaping on output protects HTML contexts against XSS.
