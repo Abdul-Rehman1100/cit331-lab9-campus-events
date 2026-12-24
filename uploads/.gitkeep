@@ -1,0 +1,3 @@
+touch uploads/.gitkeep
+git add uploads/.htaccess uploads/.gitkeep
+git commit -m "Add uploads folder with safety rules"
